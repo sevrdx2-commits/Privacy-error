@@ -5,7 +5,7 @@
 -%>
 
 <div class="pure-u-1 pure-u-md-1-4">
-    <div class="h-box">
+    <div class="h-box video-card">
         <% case item when %>
         <% when SearchChannel %>
             <% if !thin_mode %>
@@ -63,7 +63,7 @@
               end
             -%>
 
-            <div class="thumbnail">
+            <div class="thumbnail thumb-wrap">
                 <%- if !thin_mode %>
                     <a tabindex="-1" href="<%= link_url %>">
                         <img loading="lazy" class="thumbnail" src="<%= URI.parse(item.thumbnail || "/").request_target %>" alt="" />
@@ -124,7 +124,7 @@
               end
             -%>
 
-            <div class="thumbnail">
+            <div class="thumbnail thumb-wrap">
                 <%- if !thin_mode -%>
                     <a tabindex="-1" href="<%= link_url %>">
                         <img loading="lazy" class="thumbnail" src="/vi/<%= item.id %>/mqdefault.jpg" alt="" />
@@ -175,42 +175,51 @@
                 </div>
             </div>
 
-            <div class="video-card-row">
-                <a href="<%= link_url %>"><p dir="auto"><%= HTML.escape(item.title) %></p></a>
-            </div>
-
-            <div class="video-card-row flexible">
-                <div class="flex-left">
-                    <% if !item.ucid.to_s.empty? %>
-                        <a href="/channel/<%= item.ucid %>">
-                            <p class="channel-name" dir="auto"><%= HTML.escape(item.author) %>
-                                <%- if author_verified %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end -%>
-                            </p>
-                        </a>
-                    <% else %>
-                        <p class="channel-name" dir="auto"><%= HTML.escape(item.author) %>
-                            <%- if author_verified %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end -%>
-                        </p>
+            <div class="card-info">
+                <div class="card-avatar">
+                    <% if item.responds_to?(:author_thumbnail) && !item.author_thumbnail.empty? %>
+                        <img loading="lazy" src="/ggpht<%= URI.parse(item.author_thumbnail).request_target %>" alt="" />
                     <% end %>
                 </div>
+                <div class="card-text">
+                    <div class="video-card-row">
+                        <a href="<%= link_url %>"><p class="card-title" dir="auto"><%= HTML.escape(item.title) %></p></a>
+                    </div>
 
-                <%= rendered "components/video-context-buttons" %>
-            </div>
+                    <div class="video-card-row flexible">
+                        <div class="flex-left">
+                            <% if !item.ucid.to_s.empty? %>
+                                <a href="/channel/<%= item.ucid %>">
+                                    <p class="channel-name card-channel" dir="auto"><%= HTML.escape(item.author) %>
+                                        <%- if author_verified %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end -%>
+                                    </p>
+                                </a>
+                            <% else %>
+                                <p class="channel-name card-channel" dir="auto"><%= HTML.escape(item.author) %>
+                                    <%- if author_verified %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end -%>
+                                </p>
+                            <% end %>
+                        </div>
 
-            <div class="video-card-row flexible">
-                <div class="flex-left">
-                    <% if item.responds_to?(:premiere_timestamp) && item.premiere_timestamp.try &.> Time.utc %>
-                        <p class="video-data" dir="auto"><%= I18n.translate(locale, "Premieres in `x`", recode_date((item.premiere_timestamp.as(Time) - Time.utc).ago, locale)) %></p>
-                    <% elsif item.responds_to?(:published) && (Time.utc - item.published) > 1.minute %>
-                        <p class="video-data" dir="auto"><%= I18n.translate(locale, "Shared `x` ago", recode_date(item.published, locale)) %></p>
-                    <% end %>
+                        <%= rendered "components/video-context-buttons" %>
+                    </div>
+
+                    <div class="video-card-row flexible">
+                        <div class="flex-left">
+                            <% if item.responds_to?(:premiere_timestamp) && item.premiere_timestamp.try &.> Time.utc %>
+                                <p class="video-data" dir="auto"><%= I18n.translate(locale, "Premieres in `x`", recode_date((item.premiere_timestamp.as(Time) - Time.utc).ago, locale)) %></p>
+                            <% elsif item.responds_to?(:published) && (Time.utc - item.published) > 1.minute %>
+                                <p class="video-data" dir="auto"><%= I18n.translate(locale, "Shared `x` ago", recode_date(item.published, locale)) %></p>
+                            <% end %>
+                        </div>
+
+                        <% if item.responds_to?(:views) && item.views %>
+                        <div class="flex-right">
+                            <p class="video-data" dir="auto"><%= I18n.translate_count(locale, "generic_views_count", item.views || 0, I18n::NumberFormatting::Short) %></p>
+                        </div>
+                        <% end %>
+                    </div>
                 </div>
-
-                <% if item.responds_to?(:views) && item.views %>
-                <div class="flex-right">
-                    <p class="video-data" dir="auto"><%= I18n.translate_count(locale, "generic_views_count", item.views || 0, I18n::NumberFormatting::Short) %></p>
-                </div>
-                <% end %>
             </div>
         <% end %>
     </div>

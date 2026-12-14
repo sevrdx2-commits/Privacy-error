@@ -1,12 +1,29 @@
 <% content_for "header" do %>
 <meta name="description" content="<%= I18n.translate(locale, "An alternative front-end to YouTube") %>">
 <title>
-    Invidious - <%= I18n.translate(locale, "search") %>
+    <% if env.get("preferences").as(Preferences).default_home != "Trending" %>
+        <%= I18n.translate(locale, "Home") %> - Invidious
+    <% else %>
+        Invidious
+    <% end %>
 </title>
 <link rel="stylesheet" href="/css/empty.css?v=<%= ASSET_COMMIT %>">
 <% end %>
 
 <%= rendered "components/feed_menu" %>
+
+<nav class="filter-chips" aria-label="<%= I18n.translate(locale, "Home") %>">
+    <a href="/" class="filter-chip active"><%= I18n.translate(locale, "All") %></a>
+    <a href="/search?q=music" class="filter-chip"><%= I18n.translate(locale, "Music") %></a>
+    <a href="/search?q=live&type=video&features=live" class="filter-chip"><%= I18n.translate(locale, "Live") %></a>
+    <a href="/search?q=mix&type=video" class="filter-chip"><%= I18n.translate(locale, "Mixes") %></a>
+    <a href="/search?q=gaming" class="filter-chip"><%= I18n.translate(locale, "Gaming") %></a>
+    <a href="/search?q=podcasts" class="filter-chip">Podcasts</a>
+    <a href="/search?q=sports" class="filter-chip"><%= I18n.translate(locale, "Sports") %></a>
+    <a href="/search?q=learning" class="filter-chip"><%= I18n.translate(locale, "Learning") %></a>
+    <a href="/search?q=fashion" class="filter-chip"><%= I18n.translate(locale, "Fashion") %></a>
+    <a href="/search?q=news" class="filter-chip"><%= I18n.translate(locale, "News") %></a>
+</nav>
 
 <div class="pure-g h-box" id="search-widget">
     <div class="pure-u-1" id="logo">

@@ -2,6 +2,9 @@
   ucid = channel.ucid
   author = HTML.escape(channel.author)
   channel_profile_pic = URI.parse(channel.author_thumbnail).request_target
+  channel_handle = channel.author.downcase.gsub(/\s+/, "")
+  about_tab = env.params.query["tab"]? == "about"
+  videos_tab = env.params.query["tab"]? == "videos"
 
   relative_url =
     case selected_tab
@@ -11,8 +14,8 @@
     when .channels?  then "/channel/#{ucid}/channels"
     when .podcasts?  then "/channel/#{ucid}/podcasts"
     when .releases?  then "/channel/#{ucid}/releases"
-    when .courses? then "/channel/#{ucid}/courses"
-    when .shows?  then "/channel/#{ucid}/shows"
+    when .courses?   then "/channel/#{ucid}/courses"
+    when .shows?     then "/channel/#{ucid}/shows"
     else
       "/channel/#{ucid}"
     end
@@ -26,7 +29,7 @@
     first_page: continuation.nil?,
     params: env.params.query,
   )
-%>
+-%>
 
 <% content_for "header" do %>
 <%- if selected_tab.videos? -%>
@@ -41,20 +44,59 @@
 <meta name="twitter:title" content="<%= author %>">
 <meta name="twitter:description" content="<%= channel.description %>">
 <meta name="twitter:image" content="<%= HOST_URL %>/ggpht<%= channel_profile_pic %>">
-<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed/channel/<%= ucid %>" />
+<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed/channel/<%= ucid %>">
 <%- end -%>
 
 <script src="/js/pagination.js?v=<%= ASSET_COMMIT %>"></script>
-
 <link rel="alternate" href="<%= youtube_url %>">
 <title><%= author %> - Invidious</title>
 <% end %>
 
-<%= rendered "components/channel_info" %>
+<!-- Channel Banner -->
+<% if channel.banner %>
+  <div class="channel-banner">
+    <img src="/ggpht<%= URI.parse(channel.banner.not_nil!.gsub("=w1060-", "=w1280-")).request_target %>" alt="" loading="lazy">
+  </div>
+<% else %>
+  <div class="channel-banner"></div>
+<% end %>
 
-<div class="h-box">
-    <hr>
+<!-- Channel Header -->
+<div class="channel-header">
+  <div class="channel-avatar">
+    <img src="/ggpht<%= channel_profile_pic %>" alt="" loading="lazy">
+  </div>
+  <div class="channel-info">
+    <h1 class="channel-name"><%= author %></h1>
+    <p class="channel-handle">@<%= channel_handle %></p>
+    <p class="channel-subs">
+      <%= I18n.translate_count(locale, "generic_subscribers_count", channel.sub_count, I18n::NumberFormatting::Separator) %>
+      &bull;
+      <%= I18n.translate_count(locale, "generic_views_count", channel.total_views, I18n::NumberFormatting::Separator) %>
+    </p>
+  </div>
 </div>
 
+<!-- Channel Tabs -->
+<div class="channel-tabs">
+  <a href="/channel/<%= ucid %>" class="channel-tab<%= selected_tab.videos? && !videos_tab && !about_tab ? " active" : "" %>"><%= I18n.translate(locale, "Home") %></a>
+  <a href="/channel/<%= ucid %>?tab=videos" class="channel-tab<%= selected_tab.videos? && videos_tab ? " active" : "" %>"><%= I18n.translate(locale, "channel_tab_videos_label") %></a>
+  <% if channel.tabs.includes?("playlists") %>
+    <a href="/channel/<%= ucid %>/playlists" class="channel-tab<%= selected_tab.playlists? ? " active" : "" %>"><%= I18n.translate(locale, "channel_tab_playlists_label") %></a>
+  <% end %>
+  <% if channel.tabs.includes?("shorts") %>
+    <a href="/channel/<%= ucid %>/shorts" class="channel-tab<%= selected_tab.shorts? ? " active" : "" %>"><%= I18n.translate(locale, "channel_tab_shorts_label") %></a>
+  <% end %>
+  <a href="/channel/<%= ucid %>?tab=about" class="channel-tab<%= about_tab ? " active" : "" %>"><%= I18n.translate(locale, "About") %></a>
+</div>
 
-<%= rendered "components/items_paginated" %>
+<!-- Channel Content -->
+<% if about_tab %>
+  <div class="video-grid">
+    <div class="watch-description" style="cursor:default;">
+      <div class="desc-text"><%= channel.description_html %></div>
+    </div>
+  </div>
+<% else %>
+  <%= rendered "components/items_paginated" %>
+<% end %>

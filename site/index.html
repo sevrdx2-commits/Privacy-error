@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="A privacy-friendly video browsing frontend powered by Invidious.">
+  <title>Invidious</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">Invidious</a>
+    <form id="search-form" role="search">
+      <label class="sr-only" for="search-query">Search videos</label>
+      <input id="search-query" type="search" name="q" placeholder="Search videos" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <button id="settings-toggle" class="quiet-button" type="button" aria-expanded="false">Instance</button>
+  </header>
+
+  <section id="settings-panel" class="settings-panel" hidden>
+    <form id="instance-form">
+      <label for="instance-url">Invidious instance URL</label>
+      <div class="instance-input">
+        <input id="instance-url" type="url" required spellcheck="false">
+        <button type="submit">Save</button>
+      </div>
+    </form>
+    <p>Only use an instance you trust. Your search terms are sent to that server.</p>
+  </section>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Main navigation">
+      <a href="#/" data-view="home">Home</a>
+      <a href="#/trending">Trending</a>
+      <a href="#/popular">Popular</a>
+      <div class="divider"></div>
+      <p class="nav-heading">Explore</p>
+      <a href="#/search?q=music">Music</a>
+      <a href="#/search?q=gaming">Gaming</a>
+      <a href="#/search?q=news">News</a>
+      <a href="#/search?q=sports">Sports</a>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <div class="chips" aria-label="Explore topics">
+        <a class="chip active" href="#/">All</a>
+        <a class="chip" href="#/search?q=music">Music</a>
+        <a class="chip" href="#/search?q=live&type=video&features=live">Live</a>
+        <a class="chip" href="#/search?q=mix">Mixes</a>
+        <a class="chip" href="#/search?q=gaming">Gaming</a>
+        <a class="chip" href="#/search?q=podcasts">Podcasts</a>
+        <a class="chip" href="#/search?q=sports">Sports</a>
+        <a class="chip" href="#/search?q=learning">Learning</a>
+        <a class="chip" href="#/search?q=fashion">Fashion</a>
+        <a class="chip" href="#/search?q=news">News</a>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <section id="content" aria-label="Videos"></section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Independent frontend; powered by the configured Invidious instance.</span>
+    <a href="https://github.com/iv-org/invidious" rel="noreferrer">Invidious project</a>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
